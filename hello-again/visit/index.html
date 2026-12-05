@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/png" href="/apps/hello-again/icon.png" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A visit shared with Hello Again</title>
+  <meta name="description" content="Tap to add this visit to your Hello Again countdown." />
+  <meta property="og:title" content="A visit shared with Hello Again" />
+  <meta property="og:description" content="Tap to add it to your countdown." />
+  <meta property="og:image" content="https://jusder.me/apps/hello-again/icon.png" />
+  <meta name="robots" content="noindex" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;850;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css" />
+</head>
+<body>
+  <div class="page">
+    <header class="site-nav">
+      <a class="brand" href="/">
+        <img src="/assets/jusder-logo.png" alt="" />
+        Jusder
+      </a>
+      <nav class="nav-links">
+        <a href="/apps/hello-again/">Hello Again</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="app-hero">
+        <img class="app-hero-icon" src="/apps/hello-again/icon.png" alt="Hello Again app icon" />
+        <p class="eyebrow" id="from">A shared visit</p>
+        <h1 id="title">Until we say<br><em>hello again.</em></h1>
+        <p class="tagline" id="when">Someone shared a visit with you in Hello Again.</p>
+        <div class="badges">
+          <a class="badge-try" id="open" href="/apps/hello-again/" hidden>Open in Hello Again &#8594;</a>
+          <a class="badge-coming" href="/apps/hello-again/">Get Hello Again</a>
+        </div>
+        <p class="tagline" id="hint" style="font-size: 0.95rem;">Have the app? Tap Open in Hello Again to add this visit to your countdown.</p>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // The visit rides in the part after "#", which the browser never sends to this server.
+    // It's compressed JSON written by the app (raw deflate, base64url).
+    (async () => {
+      const payload = location.hash.slice(1);
+      const hint = document.getElementById("hint");
+      if (!payload) { hint.textContent = "This link is missing its visit. Ask for it to be sent again."; return; }
+      try {
+        const base64 = payload.replace(/-/g, "+").replace(/_/g, "/");
+        const bytes = Uint8Array.from(atob(base64 + "=".repeat((4 - base64.length % 4) % 4)), c => c.charCodeAt(0));
+        const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+        const jsonBytes = new Uint8Array(await new Response(stream).arrayBuffer());
+        const visit = JSON.parse(new TextDecoder().decode(jsonBytes));
+
+        const name = (visit.fromName || "").trim();
+        document.getElementById("from").textContent = name ? name + " shared a visit" : "A shared visit";
+        document.getElementById("title").textContent = visit.title || "Your next visit";
+        const arrival = new Date(visit.arrival * 1000);
+        let when = arrival.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })
+          + " · " + arrival.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+        if (visit.place && visit.place.name) when += " · " + visit.place.name;
+        document.getElementById("when").textContent = when;
+        document.title = (visit.title || "A visit") + " · Hello Again";
+
+        // The app's own link format, for when this page opened instead of the app.
+        let binary = "";
+        jsonBytes.forEach(b => { binary += String.fromCharCode(b); });
+        const v = btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+        const open = document.getElementById("open");
+        open.href = "helloagain://visit?v=" + v;
+        open.hidden = false;
+      } catch (e) {
+        hint.textContent = "This link didn't come through whole. Ask for it to be sent again.";
+      }
+    })();
+  </script>
+</body>
+</html>

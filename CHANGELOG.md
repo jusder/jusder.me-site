@@ -1,5 +1,6 @@
 ## Unreleased (2026-12-05)
 
+- ⭐ Hello Again share links: jusder.me now opens shared visits in the app, with a page showing the visit for anyone without it
 - Homepage: take Lung Hero off the app list
 - Homepage: add Hello Again, and take SheetWise and Arrived off the app list
 - ⭐ Add Hello Again app page, with its support page and privacy policy

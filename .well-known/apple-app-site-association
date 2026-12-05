@@ -1,0 +1,12 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["4F68T78XLY.me.jusder.HelloAgain"],
+        "components": [
+          { "/": "/hello-again/visit*", "comment": "A visit shared from Hello Again" }
+        ]
+      }
+    ]
+  }
+}
