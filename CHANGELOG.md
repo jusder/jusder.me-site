@@ -1,5 +1,6 @@
 ## Unreleased (2026-12-05)
 
+- Hello Again privacy policy: explain what the app copies when you fill in a person from Contacts
 - ⭐ Hello Again share links: jusder.me now opens shared visits in the app, with a page showing the visit for anyone without it
 - Homepage: take Lung Hero off the app list
 - Homepage: add Hello Again, and take SheetWise and Arrived off the app list
